@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安全检测</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      background: radial-gradient(circle at top, #1f2937, #030712 65%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .noise {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      animation: move 2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes move {
+      from { transform: translateY(0); }
+      to { transform: translateY(24px); }
+    }
+    .phone {
+      width: min(92vw, 390px);
+      min-height: 660px;
+      border-radius: 36px;
+      padding: 22px;
+      background: linear-gradient(145deg, #111827, #020617);
+      border: 2px solid rgba(255,255,255,.14);
+      box-shadow: 0 30px 90px rgba(0,0,0,.65);
+      position: relative;
+      overflow: hidden;
+    }
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 90px;
+      height: 20px;
+      border-radius: 999px;
+      background: #020617;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+    .screen {
+      position: relative;
+      z-index: 2;
+      min-height: 610px;
+      padding: 48px 20px 20px;
+      border-radius: 28px;
+      background: rgba(15,23,42,.8);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .warning {
+      text-align: center;
+      color: #f87171;
+      font-size: 54px;
+      animation: pulse 0.8s infinite alternate;
+      margin-top: 10px;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); opacity: .78; }
+      to { transform: scale(1.12); opacity: 1; }
+    }
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      margin: 10px 0 8px;
+      color: #fecaca;
+      letter-spacing: .5px;
+    }
+    .sub {
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+    .scan-box {
+      border: 1px solid rgba(248,113,113,.45);
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(127,29,29,.18);
+      box-shadow: inset 0 0 30px rgba(248,113,113,.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #f87171, transparent);
+      animation: scan 1.6s linear infinite;
+    }
+    @keyframes scan {
+      from { top: 0%; }
+      to { top: 100%; }
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #e5e7eb;
+      font-size: 14px;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(255,255,255,.12);
+    }
+    .row:last-child { border-bottom: none; }
+    .danger { color: #fb7185; font-weight: 700; }
+    .bar {
+      margin: 20px 0 10px;
+      height: 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      overflow: hidden;
+    }
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f97316, #ef4444);
+      animation: loading 5.5s forwards;
+    }
+    @keyframes loading {
+      0% { width: 3%; }
+      35% { width: 48%; }
+      70% { width: 82%; }
+      100% { width: 100%; }
+    }
+    .log {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.28);
+      font-family: Consolas, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #fda4af;
+      min-height: 120px;
+    }
+    .reveal {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 18px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(34,197,94,.2), rgba(59,130,246,.18));
+      border: 1px solid rgba(134,239,172,.45);
+      color: #dcfce7;
+      animation: pop .45s ease;
+    }
+    @keyframes pop {
+      from { transform: translateY(10px) scale(.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .reveal strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 0;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .safe-note {
+      margin-top: 16px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .shake { animation: shake .14s infinite; }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(1.5px); }
+      50% { transform: translateX(-1.5px); }
+      75% { transform: translateX(1px); }
+      100% { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <main class="phone shake" id="phone">
+    <section class="screen">
+      <div class="warning">⚠️</div>
+      <h1>检测到异常风险</h1>
+      <p class="sub">正在进行安全扫描，请不要紧张……</p>
+
+      <div class="scan-box">
+        <div class="scan-line"></div>
+        <div class="row"><span>系统状态</span><span class="danger">异常</span></div>
+        <div class="row"><span>风险等级</span><span class="danger">高</span></div>
+        <div class="row"><span>可疑文件</span><span id="count">0</span></div>
+        <div class="row"><span>处理进度</span><span id="percent">0%</span></div>
+      </div>
+
+      <div class="bar"><span></span></div>
+
+      <div class="log" id="log">
+        &gt; 初始化安全扫描模块...<br>
+      </div>
+
+      <div class="reveal" id="reveal">
+        <strong>哈哈哈，骗你的！</strong>
+        这是一个安全恶作剧网页，没有病毒、没有下载、没有权限请求。<br>
+        你手机很安全，请放心。
+        <br />
+        <button class="btn" onclick="location.reload()">再玩一次</button>
+      </div>
+
+      <div class="safe-note">
+        安全提示：本页面只包含前端动画效果，不会读取隐私、不下载文件、不控制设备。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const percent = document.getElementById("percent");
+    const count = document.getElementById("count");
+    const log = document.getElementById("log");
+    const reveal = document.getElementById("reveal");
+    const phone = document.getElementById("phone");
+
+    const logs = [
+      "&gt; 扫描缓存文件...",
+      "&gt; 检查未知风险项...",
+      "&gt; 发现 3 个可疑提示...",
+      "&gt; 正在分析系统状态...",
+      "&gt; 触发娱乐模式...",
+      "&gt; 解除警报：这是恶作剧！"
+    ];
+
+    let p = 0;
+    let c = 0;
+    let i = 0;
+
+    const timer = setInterval(() => {
+      p += Math.floor(Math.random() * 9) + 4;
+      c += Math.floor(Math.random() * 3);
+      if (p > 100) p = 100;
+      percent.textContent = p + "%";
+      count.textContent = c;
+
+      if (i < logs.length) {
+        log.innerHTML += logs[i] + "<br>";
+        i++;
+      }
+
+      if (p >= 100) {
+        clearInterval(timer);
+        setTimeout(() => {
+          phone.classList.remove("shake");
+          reveal.style.display = "block";
+        }, 500);
+      }
+    }, 700);
+  </script>
+</body>
+</html>
